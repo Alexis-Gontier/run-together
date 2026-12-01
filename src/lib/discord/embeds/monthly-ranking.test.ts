@@ -35,10 +35,12 @@ describe("buildMonthlyRankingMessage", () => {
       "https://run-together.app/",
     ).embeds[0]
 
-  it("n'envoie que l'image quand elle montre tout le classement", () => {
+  it("nomme le premier dans le titre, sans autre texte quand l'image montre tout", () => {
     expect(formatMonth(monthStart)).toBe("septembre 2026")
     const e = build(8)
-    expect(e.title).toBeUndefined()
+    expect(e.title).toBe(
+      "Classement de septembre 2026 : Coureur 1 en tête avec 20,00 km",
+    )
     expect(e.description).toBeUndefined()
     expect(e.image?.url).toBe("https://run-together.app/api/og/ranking/2026-09")
   })

@@ -46,10 +46,12 @@ describe("formatWeekRange", () => {
 })
 
 describe("buildWeeklyRecapMessage", () => {
-  it("n'envoie que l'image quand elle montre tous les records", () => {
+  it("résume les totaux dans le titre, sans autre texte quand l'image montre tout", () => {
     const e = buildWeeklyRecapMessage(data, "https://run-together.app/")
       .embeds[0]
-    expect(e.title).toBeUndefined()
+    expect(e.title).toBe(
+      "Récap de la semaine du 21 au 27 septembre : 84,30 km, 9 courses, 3 coureurs",
+    )
     expect(e.description).toBeUndefined()
     expect(e.footer).toBeUndefined()
     expect(e.fields).toEqual([])

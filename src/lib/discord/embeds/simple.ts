@@ -1,26 +1,31 @@
 import { ogMemberRoute, ogTestRoute } from "@/lib/constants/routes"
 import type { DiscordMessage } from "../client"
-import { BRAND_COLOR } from "./common"
+import { BRAND_COLOR, embedTitle } from "./common"
 
-/** Image seule : avatar, bannière et « Bienvenue … ! » sont dessinés dessus. */
+/** Avatar, bannière et « Bienvenue … ! » sont dessinés sur l'image ; le titre pour la push. */
 export function buildMemberJoinedMessage(
-  userId: string,
+  data: { userId: string; userName: string },
   appUrl: string,
 ): DiscordMessage {
   const base = appUrl.replace(/\/$/, "")
   return {
     embeds: [
-      { color: BRAND_COLOR, image: { url: base + ogMemberRoute(userId) } },
+      {
+        title: embedTitle(`Bienvenue à ${data.userName} !`),
+        color: BRAND_COLOR,
+        image: { url: base + ogMemberRoute(data.userId) },
+      },
     ],
   }
 }
 
-/** Image seule : si elle s'affiche, le webhook et les images OG fonctionnent. */
+/** Si l'image s'affiche, le webhook et les images OG fonctionnent. */
 export function buildTestMessage(appUrl: string): DiscordMessage {
   const base = appUrl.replace(/\/$/, "")
   return {
     embeds: [
       {
+        title: "Test du webhook",
         color: BRAND_COLOR,
         // Discord met les images en cache par URL : le test doit vraiment la recharger.
         image: { url: `${base}${ogTestRoute}?t=${Date.now()}` },

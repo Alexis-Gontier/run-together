@@ -7,7 +7,7 @@ import { PR_DISTANCE_LABELS } from "@/lib/runs/pr-display"
 import { parisCalendarDate, parisDay } from "@/lib/utils/paris"
 import { formatRunDurationDisplay } from "@/lib/utils/run"
 import type { DiscordEmbed, DiscordMessage } from "../client"
-import { BRAND_COLOR } from "./common"
+import { BRAND_COLOR, embedTitle, km } from "./common"
 
 export type WeeklyRecapData = {
   weekStart: Date // lundi 00:00 (heure de Paris) inclus
@@ -59,8 +59,9 @@ export function fitField(lines: string[]): string {
 }
 
 /**
- * Image seule : totaux, podiums distance et régularité, meilleure allure et records. Le
- * texte ne liste que les records qu'elle n'a pas la place de montrer.
+ * Image : totaux, podiums distance et régularité, meilleure allure et records. Le titre
+ * résume les totaux (notification push) ; les champs ne listent que les records que l'image
+ * n'a pas la place de montrer.
  */
 export function buildWeeklyRecapMessage(
   data: WeeklyRecapData,
@@ -83,9 +84,15 @@ export function buildWeeklyRecapMessage(
         ]
       : []
 
+  const runs = `${data.totalRuns} course${data.totalRuns > 1 ? "s" : ""}`
+  const runners = `${data.runners} coureur${data.runners > 1 ? "s" : ""}`
   return {
     embeds: [
       {
+        // Sans texte, la notification push sur téléphone arrive vide.
+        title: embedTitle(
+          `Récap de la semaine ${formatWeekRange(data.weekStart, data.weekEnd)} : ${km(data.totalDistance)} km, ${runs}, ${runners}`,
+        ),
         color: BRAND_COLOR,
         fields,
         image: {

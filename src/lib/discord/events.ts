@@ -61,10 +61,17 @@ export async function notifyRunCreated(runId: string, newPRs: NewPR[]) {
 /** Fin d'onboarding d'un nouveau membre. */
 export async function notifyMemberJoined(userId: string) {
   try {
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { name: true, username: true, displayUsername: true },
+    })
     await notify({
       type: "member.joined",
       dedupeKey: `member.joined:${userId}`,
-      message: buildMemberJoinedMessage(userId, env.NEXT_PUBLIC_APP_URL),
+      message: buildMemberJoinedMessage(
+        { userId, userName: displayName(user) },
+        env.NEXT_PUBLIC_APP_URL,
+      ),
     })
   } catch (err) {
     console.error("[discord] member.joined failed", userId, err)
@@ -87,10 +94,19 @@ export async function notifyBadgesUnlocked(
 ) {
   if (badges.length === 0) return
   try {
+    const { user } = await prisma.run.findUniqueOrThrow({
+      where: { id: runId },
+      select: {
+        user: { select: { name: true, username: true, displayUsername: true } },
+      },
+    })
     await notify({
       type: "badge.unlocked",
       dedupeKey: `badge.unlocked:${runId}`,
-      message: buildBadgeUnlockedMessage(runId, env.NEXT_PUBLIC_APP_URL),
+      message: buildBadgeUnlockedMessage(
+        { runId, userName: displayName(user), badges },
+        env.NEXT_PUBLIC_APP_URL,
+      ),
     })
   } catch (err) {
     console.error("[discord] badge.unlocked failed", runId, err)
