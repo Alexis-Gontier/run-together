@@ -4,7 +4,7 @@ import { ogRankingRoute } from "@/lib/constants/routes"
 import { OG_MAX_RANKING } from "@/lib/og/theme"
 import { parisCalendarDate, parisDay } from "@/lib/utils/paris"
 import type { DiscordMessage } from "../client"
-import { BRAND_COLOR, km } from "./common"
+import { BRAND_COLOR, embedTitle, km } from "./common"
 
 export type MonthlyRankingData = {
   monthStart: Date // 1er du mois 00:00, heure de Paris
@@ -23,7 +23,8 @@ export function formatMonth(monthStart: Date): string {
 }
 
 /**
- * Image : totaux du groupe et premiers du classement. Le texte ne liste que la suite du
+ * Image : totaux du groupe et premiers du classement. Le titre nomme le premier et les
+ * totaux (notification push). La description ne liste que la suite du
  * classement, quand il y a plus de coureurs que l'image ne peut en montrer.
  */
 export function buildMonthlyRankingMessage(
@@ -38,9 +39,16 @@ export function buildMonthlyRankingMessage(
         `**${OG_MAX_RANKING + i + 1}.** ${r.name} — **${km(r.distance)} km** · ${r.runs} course${r.runs > 1 ? "s" : ""}`,
     )
 
+  const [leader] = data.ranking
   return {
     embeds: [
       {
+        // Sans texte, la notification push sur téléphone arrive vide.
+        title: embedTitle(
+          leader
+            ? `Classement de ${formatMonth(data.monthStart)} : ${leader.name} en tête avec ${km(leader.distance)} km`
+            : `Classement de ${formatMonth(data.monthStart)}`,
+        ),
         color: BRAND_COLOR,
         description: rest.length > 0 ? rest.join("\n") : undefined,
         image: {

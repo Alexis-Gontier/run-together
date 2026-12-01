@@ -40,12 +40,13 @@
 | `ranking.monthly` | Vercel Cron `GET /api/cron/monthly-ranking` (1st of month 07:00 UTC, previous month in Paris time, distance ranking; same auth and `?dry=1[&at=]` as the recap) |
 
 **Every embed carries an OG image** (`next/og`, 1200×630, shared theme in `src/lib/og/theme.tsx`,
-URLs via the `og*Route` helpers in `routes.ts`). **Embeds are image-first**: no author, title,
-description, footer or timestamp — the image carries all that. Text only for what the image
-can't show: ranking lines beyond `OG_MAX_RANKING`, recap records beyond
-`OG_MAX_RECAP_RECORDS`. The run embed adds a one-line `title` (name, distance, duration, pace)
-linking to the run: without text the phone push notification is empty. Gold when it sets
-records; the records follow as a separate `record.set` text message.
+URLs via the `og*Route` helpers in `routes.ts`). **Embeds are image-first**: no author,
+description, footer or timestamp — the image carries all that. **Every embed has a one-line
+`title`** (`embedTitle`, ≤ 256 chars) summing up the image: without text the phone push
+notification is empty. Other text only for what the image can't show: ranking lines beyond
+`OG_MAX_RANKING`, recap records beyond `OG_MAX_RECAP_RECORDS`. The run title (name, distance,
+duration, pace) links to the run. Gold when it sets records; the records follow as a separate
+`record.set` text message.
 
 - `/api/og/run/[runId]` — full-height map on the left (route as SVG over Esri « Dark Gray »
   raster tiles, free, no key, attribution drawn; `src/lib/maps/raster-tiles.ts`), panel on the
